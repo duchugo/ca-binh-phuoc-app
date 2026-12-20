@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0c1e39" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="CA Bình Phước" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <title>Công an phường Bình Phước</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="icon" href="icon-192.png" type="image/png" />
+    <style>
+      * { box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; margin: 0; background: #0a192f; }
+      body { font: 16px/1.5 "Segoe UI", sans-serif; }
+      iframe { display: block; width: 100%; height: 100%; border: 0; background: #0a192f; }
+      .fab {
+        position: fixed;
+        right: 14px;
+        bottom: calc(14px + env(safe-area-inset-bottom));
+        z-index: 5;
+        height: 42px;
+        padding: 0 14px;
+        border: 1px solid #d4a438;
+        border-radius: 999px;
+        background: #fde047;
+        color: #1a1404;
+        font-weight: 800;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+      }
+      dialog {
+        width: min(520px, calc(100vw - 32px));
+        border: 1px solid #d4a438;
+        border-radius: 18px;
+        padding: 22px;
+        color: #16324f;
+      }
+      dialog::backdrop { background: rgba(7, 16, 30, 0.62); }
+      dialog h2 { margin: 0 0 10px; color: #0c1e39; }
+      dialog p, dialog li { color: #5c6f82; }
+      dialog button {
+        width: 100%;
+        height: 46px;
+        margin-top: 12px;
+        border: 0;
+        border-radius: 14px;
+        background: #fde047;
+        color: #1a1404;
+        font-weight: 800;
+      }
+    </style>
+  </head>
+  <body>
+    <iframe id="app" title="Cổng điều hành Công an phường Bình Phước" allow="clipboard-read; clipboard-write"></iframe>
+    <button class="fab" id="install-button" type="button">Tạo lối tắt</button>
+    <dialog id="install-dialog">
+      <form method="dialog">
+        <h2>Tạo lối tắt</h2>
+        <p id="install-status" hidden>Cổng đã được mở như ứng dụng trên máy này.</p>
+        <div id="install-steps">
+          <p>Tạo biểu tượng trên màn hình. Khi bấm biểu tượng, cổng mở toàn màn hình, không hiện thanh địa chỉ.</p>
+          <ol>
+            <li><b>iPhone:</b> mở trang này bằng Safari, bấm Chia sẻ, rồi Thêm vào MH chính.</li>
+            <li><b>Android:</b> mở bằng Chrome, bấm menu, rồi Thêm vào màn hình chính hoặc Cài đặt ứng dụng.</li>
+            <li><b>Máy tính:</b> dùng Chrome hoặc Edge. Nếu trình duyệt hỏi cài đặt, chọn Cài đặt. Nếu chưa hỏi, mở menu rồi chọn Cài đặt trang dưới dạng ứng dụng.</li>
+          </ol>
+        </div>
+        <button value="close">Đóng</button>
+      </form>
+    </dialog>
+    <script>
+      var PORTAL = 'https://script.google.com/a/gmail.com/macros/s/AKfycbyfjODV70CoH632VWheOalLXsmCYaTVCcqmIGIFMYgOOTAKODTyexM7rbpc-f-O8FQN/exec?app=1';
+      document.getElementById('app').src = PORTAL;
+
+      var installPrompt;
+      var installed = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+      var dialog = document.getElementById('install-dialog');
+      var steps = document.getElementById('install-steps');
+      var status = document.getElementById('install-status');
+
+      function showInstallGuide() {
+        steps.hidden = installed;
+        status.hidden = !installed;
+        if (!dialog.open) dialog.showModal();
+      }
+
+      async function requestInstall() {
+        if (!installPrompt || installed) {
+          showInstallGuide();
+          return;
+        }
+        var promptEvent = installPrompt;
+        installPrompt = undefined;
+        try {
+          await promptEvent.prompt();
+          var choice = await promptEvent.userChoice;
+          if (choice && choice.outcome === 'accepted') installed = true;
+          showInstallGuide();
+        } catch (err) {
+          showInstallGuide();
+        }
+      }
+
+      window.addEventListener('beforeinstallprompt', function (event) {
+        event.preventDefault();
+        installPrompt = event;
+      });
+      window.addEventListener('appinstalled', function () {
+        installed = true;
+        installPrompt = undefined;
+      });
+      window.addEventListener('message', function (event) {
+        if (event.data && event.data.type === 'capp-install') requestInstall();
+      });
+      document.getElementById('install-button').addEventListener('click', requestInstall);
+      if (installed) document.getElementById('install-button').hidden = true;
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js').catch(function () {});
+      }
+    </script>
+  </body>
+</html>
