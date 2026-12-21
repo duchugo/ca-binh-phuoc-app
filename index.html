@@ -17,20 +17,6 @@
       html, body { width: 100%; height: 100%; margin: 0; background: #0a192f; }
       body { font: 16px/1.5 "Segoe UI", sans-serif; }
       iframe { display: block; width: 100%; height: 100%; border: 0; background: #0a192f; }
-      .fab {
-        position: fixed;
-        left: 14px;
-        bottom: calc(14px + env(safe-area-inset-bottom));
-        z-index: 5;
-        height: 42px;
-        padding: 0 14px;
-        border: 1px solid #d4a438;
-        border-radius: 999px;
-        background: #fde047;
-        color: #1a1404;
-        font-weight: 800;
-        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
-      }
       dialog {
         width: min(520px, calc(100vw - 32px));
         border: 1px solid #d4a438;
@@ -55,7 +41,6 @@
   </head>
   <body>
     <iframe id="app" title="Cổng điều hành Công an phường Bình Phước" allow="clipboard-read; clipboard-write"></iframe>
-    <button class="fab" id="install-button" type="button">Tạo lối tắt</button>
     <dialog id="install-dialog">
       <form method="dialog">
         <h2>Tạo lối tắt</h2>
@@ -115,8 +100,6 @@
       window.addEventListener('message', function (event) {
         if (event.data && event.data.type === 'capp-install') requestInstall();
       });
-      document.getElementById('install-button').addEventListener('click', requestInstall);
-      if (installed) document.getElementById('install-button').hidden = true;
 
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('sw.js').catch(function () {});
